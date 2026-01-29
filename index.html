@@ -1,0 +1,630 @@
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizMaster</title>
+  <link rel="stylesheet" href="quiz.css"/>
+
+
+
+
+
+
+<style>
+
+/* ===========================
+   ROOT & THEME
+=========================== */
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --primary: #38bdf8;
+  --success: #22c55e;
+  --danger: #ef4444;
+}
+
+.light {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+
+
+
+/* ===========================
+   LAYOUT
+=========================== */
+.container {
+  max-width: 420px;
+  margin: auto;
+  padding: 16px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 15px 40px rgba(0,0,0,.25);
+}
+
+.hide {
+  display: none;
+}
+
+/* ===========================
+   HEADER
+=========================== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.tagline {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+/* ===========================
+   BUTTONS
+=========================== */
+button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.primary {
+  background: var(--primary);
+  color: #000;
+}
+
+.danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+/* ===========================
+   GRID
+=========================== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 12px;
+}
+
+/* ===========================
+   QUIZ
+=========================== */
+.quiz-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.progress {
+  height: 6px;
+  background: #334155;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+}
+
+.options button {
+  background: transparent;
+  border: 2px solid #334155;
+  margin: 8px 0;
+}
+
+.options button.correct {
+  background: var(--success);
+  color: #000;
+}
+
+.options button.wrong {
+  background: var(--danger);
+  color: #fff;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ===========================
+   RESULT
+=========================== */
+#result h2 {
+  margin-bottom: 10px;
+}
+
+.review-item {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ===========================
+   FOOTER
+=========================== */
+.footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+
+
+
+
+
+/* TIMER ANIMATIONS */
+.timer {
+  font-weight: bold;
+  transition: color 0.3s ease;
+}
+
+.timer.warn {
+  color: #facc15;
+}
+
+.timer.danger {
+  color: #ef4444;
+  animation: pulse 0.8s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.progress {
+  transition: background 0.3s ease;
+}
+
+#progress-bar {
+  transition: width 1s linear;
+}
+
+
+
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</head>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<body>
+
+<div class="container fade-in">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="left">
+      <h1>🎓 IQ Tester</h1>
+      <span class="tagline">Test your brainpower</span>
+    </div>
+    <div class="right">
+      <span id="highScore">🏆 High Score: 0</span>
+      <button id="themeToggle" class="icon-btn">🌙</button>
+    </div>
+  </header>
+
+  <!-- SUBJECT SELECTION -->
+  <section id="subject-container" class="card slide-up">
+    <h2>Select Subject</h2>
+
+    <select id="difficulty">
+      <option value="easy">🥰Easy</option>
+      <option value="medium" selected>😇Medium</option>
+      <option value="hard">😉Hard</option>
+    </select>
+
+    <div class="grid">
+      <button onclick="startQuiz('ENGLISH')">📘 English</button>
+      <button onclick="startQuiz('SCIENCE')">🔬 Science</button>
+      <button onclick="startQuiz('GEOGRAPHY')">🌍 Geography</button>
+      <button onclick="startQuiz('MATHS')">➗ Maths</button>
+      <button onclick="startQuiz('GENERAL Knowledge')">❤️ General Knowledge</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz-container" class="card hide">
+
+    <div class="quiz-top">
+      <span id="subject-title" class="pill"></span>
+      <span id="question-counter"></span>
+      <span class="timer">⏱ <span id="time">15</span>s</span>
+    </div>
+
+    <div class="progress">
+      <div id="progress-bar"></div>
+    </div>
+
+    <h3 id="question"></h3>
+    <div id="options" class="options"></div>
+
+    <div class="actions">
+      <button id="quit-btn" class="danger">Quit</button>
+      <button id="next-btn" class="primary" disabled>Next</button>
+    </div>
+
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="card hide"></section>
+
+</div>
+
+<footer class="footer">
+  <p>Built by <strong>Agastya Dubey</strong> © 2026</p>
+  <div class="social-icons">
+    <a href="https://www.linkedin.com/in/agastya04" target="_blank">LinkedIn</a>
+  </div>
+</footer>
+
+
+
+<script>
+
+/* ================= QUESTIONS ================= */
+
+const questions = {
+  ENGLISH: [
+    // EASY
+    { q: "Synonym of Quick?", o: ["Fast", "Slow", "Late", "Weak"], a: 0 },
+    { q: "Opposite of Brave?", o: ["Bold", "Fearful", "Strong", "Smart"], a: 1 },
+    { q: "Plural of Child?", o: ["Childs", "Children", "Childes", "Childer"], a: 1 },
+    { q: "Antonym of Happy?", o: ["Joyful", "Glad", "Sad", "Excited"], a: 2 },
+    { q: "Which is a noun?", o: ["Run", "Beautiful", "Happiness", "Quickly"], a: 2 },
+
+    // HARD
+    { q: "Synonym of Eloquent?", o: ["Silent", "Fluent", "Rude", "Lazy"], a: 1 },
+    { q: "Meaning of Benevolent?", o: ["Kind", "Cruel", "Rich", "Angry"], a: 0 },
+    { q: "Abstract noun?", o: ["Chair", "Love", "Apple", "Dog"], a: 1 },
+    { q: "Correct spelling?", o: ["Definately", "Definitely", "Definetly", "Definetely"], a: 1 },
+    { q: "Time is money is?", o: ["Simile", "Metaphor", "Irony", "Hyperbole"], a: 1 }
+  ],
+
+  MATHS: [
+    // EASY
+    { q: "5 + 7 = ?", o: ["10", "11", "12", "13"], a: 2 },
+    { q: "10 × 2 = ?", o: ["10", "20", "30", "40"], a: 1 },
+    { q: "Square of 4?", o: ["8", "12", "16", "20"], a: 2 },
+    { q: "Half of 50?", o: ["20", "25", "30", "40"], a: 1 },
+    { q: "Even number?", o: ["3", "5", "8", "9"], a: 2 },
+
+    //HARD
+
+    { q: "√144 = ?", o: ["10", "11", "12", "13"], a: 2 },
+    { q: "15% of 200?", o: ["20", "25", "30", "35"], a: 2 },
+    { q: "Prime number?", o: ["21", "29", "33", "39"], a: 1 },
+    { q: "π value?", o: ["2.14", "3.14", "4.14", "5.14"], a: 1 },
+    { q: "LCM of 4 & 6?", o: ["6", "8", "10", "12"], a: 3 }
+  ],
+
+  SCIENCE: [
+    //EASY
+    { q: "Sun is a?", o: ["Planet", "Star", "Comet", "Galaxy"], a: 1 },
+    { q: "Water freezes at?", o: ["0°C", "50°C", "100°C", "10°C"], a: 0 },
+    { q: "Humans breathe?", o: ["Oxygen", "Carbon", "Nitrogen", "Hydrogen"], a: 0 },
+    { q: "Largest organ?", o: ["Heart", "Liver", "Skin", "Brain"], a: 2 },
+    { q: "Plants make food by?", o: ["Respiration", "Digestion", "Photosynthesis", "Transpiration"], a: 2 },
+
+    //HARD
+
+    { q: "Formula of water?", o: ["CO2", "H2O", "O2", "NaCl"], a: 1 },
+    { q: "Pull to earth?", o: ["Magnetism", "Gravity", "Friction", "Pressure"], a: 1 },
+    { q: "Blood pump?", o: ["Lungs", "Brain", "Heart", "Kidney"], a: 2 },
+    { q: "Speed of light?", o: ["3×10⁸", "3×10⁶", "300", "30"], a: 0 },
+    { q: "pH of acid?", o: ["<7", "7", ">7", "0"], a: 0 }
+  ],
+
+  GEOGRAPHY: [
+
+    //EASY
+    { q: "Capital of India?", o: ["Mumbai", "Delhi", "Kolkata", "Chennai"], a: 1 },
+    { q: "Largest ocean?", o: ["Atlantic", "Indian", "Pacific", "Arctic"], a: 2 },
+    { q: "Which is continent?", o: ["Russia", "Africa", "Greenland", "Japan"], a: 1 },
+    { q: "Everest is in?", o: ["India", "Nepal", "China", "Bhutan"], a: 1 },
+    { q: "Ganga flows into?", o: ["Arab Sea", "Bay of Bengal", "Indian Ocean", "Pacific"], a: 1 },
+
+    //HARD
+
+    { q: "Smallest continent?", o: ["Europe", "Australia", "Antarctica", "S America"], a: 1 },
+    { q: "Desert in Africa?", o: ["Gobi", "Sahara", "Thar", "Kalahari"], a: 1 },
+    { q: "0° latitude?", o: ["Tropic", "Equator", "Axis", "Meridian"], a: 1 },
+    { q: "Longest river?", o: ["Amazon", "Nile", "Yangtze", "Mississippi"], a: 1 },
+    { q: "Greenland belongs to?", o: ["USA", "Canada", "Denmark", "Norway"], a: 2 }
+  ],
+
+  GK: [
+    //EASY
+    { q: "National animal?", o: ["Lion", "Tiger", "Elephant", "Leopard"], a: 1 },
+    { q: "Father of Nation?", o: ["Nehru", "Gandhi", "Patel", "Bose"], a: 1 },
+    { q: "Indian flag colors?", o: ["2", "3", "4", "5"], a: 1 },
+    { q: "Currency?", o: ["Dollar", "Rupee", "Euro", "Pound"], a: 1 },
+    { q: "National bird?", o: ["Crow", "Peacock", "Parrot", "Sparrow"], a: 1 },
+    
+    //HARD
+
+    { q: "First President?", o: ["Nehru", "Rajendra Prasad", "Gandhi", "Patel"], a: 1 },
+    { q: "UN formed?", o: ["1940", "1945", "1950", "1960"], a: 1 },
+    { q: "Largest democracy?", o: ["USA", "India", "UK", "France"], a: 1 },
+    { q: "Missile Man?", o: ["Sarabhai", "APJ Kalam", "Bhabha", "Raman"], a: 1 },
+    { q: "National sport?", o: ["Cricket", "Hockey", "Football", "Kabaddi"], a: 1 }
+  ]
+};
+
+/* ================= STATE ================= */
+
+// let subject, index = 0, score = 0, timer, time = 15;
+// let answers = [];
+// let difficulty = "easy";
+
+
+
+/*                   STATE                     */
+
+
+let subject, index = 0, score = 0, timer, time = 15;
+let answers = [];
+let difficulty = "medium";
+
+
+
+/* ================= ELEMENTS ================= */
+
+const quiz = document.getElementById("quiz-container");
+const subjectBox = document.getElementById("subject-container");
+const result = document.getElementById("result");
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const counter = document.getElementById("question-counter");
+const bar = document.getElementById("progress-bar");
+const timeEl = document.getElementById("time");
+const nextBtn = document.getElementById("next-btn");
+const timerEl = document.querySelector(".timer");
+
+/* ================= SOUNDS ================= */
+
+const correctSound = new Audio("correct.mp3");
+const wrongSound = new Audio("wrong.mp3");
+
+/* ================= FUNCTIONS ================= */
+
+function setDifficulty(d) {
+  difficulty = d;
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("dark", document.body.classList.contains("dark"));
+}
+
+if (localStorage.getItem("dark") === "true") {
+  document.body.classList.add("dark");
+}
+
+function startQuiz(sub) {
+  subject = sub;
+  index = 0;
+  score = 0;
+  answers = [];
+  subjectBox.classList.add("hide");
+  quiz.classList.remove("hide");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  clearInterval(timer);
+  time = 15;
+  timeEl.textContent = time;
+  nextBtn.disabled = true;
+  optionsEl.innerHTML = "";
+  timerEl.classList.remove("warn", "danger");
+
+  const start = difficulty === "easy" ? 0 : 5;
+  const q = questions[subject][start + index];
+
+  questionEl.textContent = q.q;
+  counter.textContent = `Q ${index + 1}/5`;
+  bar.style.width = `${(index / 5) * 100}%`;
+  bar.style.transition = "width 0.5s ease";
+
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, btn);
+    optionsEl.appendChild(btn);
+  });
+
+  timer = setInterval(() => {
+    time--;
+    timeEl.textContent = time;
+    if (time <= 7) timerEl.classList.add("warn");
+    if (time <= 3) timerEl.classList.add("danger");
+    if (time === 0) next();
+  }, 1000);
+}
+
+function selectAnswer(i, btn) {
+  clearInterval(timer);
+  const start = difficulty === "easy" ? 0 : 5;
+  const q = questions[subject][start + index];
+  [...optionsEl.children].forEach(b => b.disabled = true);
+
+  if (i === q.a) {
+    btn.classList.add("correct");
+    score++;
+    correctSound.play();
+  } else {
+    btn.classList.add("wrong");
+    optionsEl.children[q.a].classList.add("correct");
+    wrongSound.play();
+  }
+
+  answers.push({ question: q.q, selected: q.o[i], correct: q.o[q.a] });
+  nextBtn.disabled = false;
+}
+
+function next() {
+  index++;
+  index < 5 ? loadQuestion() : showResult();
+}
+
+function showResult() {
+  quiz.classList.add("hide");
+  result.classList.remove("hide");
+
+  const percent = Math.round((score / 5) * 100);
+  let badge =
+    percent === 100 ? "🏆 LEGEND" :
+    percent >= 80 ? "🥇 GOLD" :
+    percent >= 60 ? "🥈 SILVER" :
+    percent >= 40 ? "🥉 BRONZE" :
+    "📘 BEGINNER";
+
+  result.innerHTML = `
+    <h2>Score: ${score}/5 (${percent}%)</h2>
+    <h3>${badge}</h3>
+    <canvas id="chart" width="250" height="150"></canvas>
+    <hr>
+    ${answers.map(a => `
+      <div class="review-item">
+        <b>${a.question}</b><br>
+        Your: ${a.selected}<br>
+        Correct: ${a.correct}
+      </div>
+    `).join("")}
+    <br>
+    <button onclick="location.reload()">Restart</button>
+  `;
+
+  drawChart(score, 5 - score);
+}
+
+function drawChart(correct, wrong) {
+  const c = document.getElementById("chart");
+  const ctx = c.getContext("2d");
+  const total = correct + wrong;
+
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  ctx.fillStyle = "#4caf50";
+  ctx.fillRect(0, 0, (correct / total) * c.width, 40);
+
+  ctx.fillStyle = "#f44336";
+  ctx.fillRect((correct / total) * c.width, 0, (wrong / total) * c.width, 40);
+
+  ctx.fillStyle = "#000";
+  ctx.fillText("Correct", 10, 60);
+  ctx.fillText("Wrong", 120, 60);
+}
+
+nextBtn.onclick = next;
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="quiz.js"></script>
+</body>
